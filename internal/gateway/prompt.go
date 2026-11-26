@@ -42,7 +42,7 @@ var partOrder = []string{PartSystem, PartTools, PartSkills, PartMemory, PartFile
 
 // Prompt is a request's prompt, part by part.
 type Prompt struct {
-	Window int `json:"window,omitempty"` // the context window of the model that answered, when known
+	Window int `json:"window,omitempty"` // the window shown for the model that answered, when known
 	// Tokens: the prompt, as the vendor counted it when Counted, the parts
 	// scaled to it; estimated from the body before that
 	Tokens  int  `json:"tokens"`
@@ -1463,16 +1463,9 @@ func promptCounted(us []RouteUsage) int {
 	return u.Input + u.CacheRead + u.CacheWrite
 }
 
-// windowFor is the context window of a provider's model; 0 when unknown.
-func windowFor(id, model string) int {
-	if id == "" || model == "" {
-		return 0
-	}
-	p, err := provider.Find(id)
-	if err != nil || p == nil {
-		return 0
-	}
-	return windowOf(*p, model)
+// routedPromptWindow is the window shown in the route's context card.
+func routedPromptWindow(agent string, p *provider.Provider, model string) int {
+	return provider.ModelWindowForAgent(agent, p, model, windowOf(*p, model))
 }
 
 // livePrompt is p as a route still answering shows it: in the window of

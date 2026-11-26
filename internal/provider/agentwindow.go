@@ -46,6 +46,19 @@ func agentWindow(own map[string]int, e Entry) (int, bool) {
 	return 0, false
 }
 
+// ModelWindowForAgent applies the agent's own window to a routed model.
+// With no matching setting, the provider's window is returned.
+func ModelWindowForAgent(agent string, p *Provider, model string, window int) int {
+	own := heldSettings().AgentContexts[agentKey(agent)]
+	if len(own) == 0 {
+		return window
+	}
+	if n, ok := agentWindow(own, Entry{ID: p.ID + "/" + model, Provider: p, Model: model, Context: window}); ok {
+		return n
+	}
+	return window
+}
+
 // withAgentWindows gives the entries the windows agent was set.
 func withAgentWindows(s settings.Settings, agent string, es []Entry) []Entry {
 	own := s.AgentContexts[agentKey(agent)]
